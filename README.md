@@ -55,6 +55,49 @@ bash disk-cleanup/scripts/macos/clean.sh --categories safe,appcache --execute
 
 > macOS 上 `rm` 是永久删除（没有回收站），且 `/Library`、`/private` 等系统路径可能需要 `sudo`。脚本不会自动提权，遇到权限不足会如实报告。
 
+### 示例输出
+
+`scan.ps1` 只读扫描（路径已脱敏，实际为本机路径）：
+
+```
+==== Disk usage ====
+Name  UsedGB  FreeGB  TotalGB
+C     169.25  30.15   199.40
+D     138.36  138.26  276.63
+
+==== SAFE (pure junk)  total 2.27 GB ====
+Name                   SizeMB  Paths
+UserTemp                 2289  %LOCALAPPDATA%\Temp
+WindowsUpdateDownload    30.9  C:\Windows\SoftwareDistribution\Download
+ThumbnailCache            5.0  %LOCALAPPDATA%\Microsoft\Windows\Explorer
+
+==== APP CACHE (regenerates)  total 1.40 GB ====
+Name             SizeMB
+DoubaoCache         920
+MavenRepository   216.6
+EdgeCache         185.1
+ChromeCache         108
+
+==== CONFIRM (user data)  total 1.25 GB ====
+Name         SizeMB
+RecycleBin   1275.8
+```
+
+`clean.ps1 -Categories safe,appcache` 的 dry-run，只列出候选、不删除：
+
+```
+==== disk-cleanup [DRY-RUN] ====
+Targets: UserTemp, ChromeCache, EdgeCache, MavenRepository, ...
+
+  2289.0 MB  [safe] UserTemp
+   185.1 MB  [appcache] EdgeCache
+   108.0 MB  [appcache] ChromeCache
+   216.6 MB  [appcache] MavenRepository
+
+TOTAL candidate: 3.67 GB
+Dry-run only. Re-run with -Execute after the user confirms the categories above.
+```
+
 ### 不会触碰的内容
 
 用户文档与照片、聊天记录存储（如 `xwechat_files`）、已安装程序、SDK/工具链（`.dotnet`、`.rustup`）、IDE 扩展目录、`.git`、SSH 密钥，以及浏览器的站点数据与登录信息。
