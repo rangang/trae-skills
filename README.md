@@ -113,6 +113,44 @@ Dry-run only. Re-run with -Execute after the user confirms the categories above.
 
 之后对 Trae 说“清理磁盘 / 清理缓存”，技能会被自动选中。
 
+## 使用方法
+
+### 1. 在 Trae 里用自然语言触发
+
+技能安装后，在任意项目直接说即可，会自动选中本技能：
+
+- “帮我扫描磁盘，看哪里占空间大”
+- “清理一下 C 盘的垃圾和缓存”
+- “清理临时文件和浏览器缓存”
+- “磁盘快满了，帮我清理”
+
+它会按固定流程执行：**只读扫描 → 按风险分级报告 → 询问你确认 → dry-run 预览 → 执行 → 报告释放空间**。清理前一定先征求确认。
+
+若没有自动触发，就点名：“**用 disk-cleanup 技能清理磁盘**”。
+
+### 2. 手动运行命令
+
+见上方“快速开始（Windows）”和“快速开始（macOS）”。
+
+### 3. 常用参数
+
+| 参数（Windows / macOS） | 作用 |
+|---|---|
+| `-Categories safe,appcache,confirm` / `--categories` | 按风险等级选择要清理的类别 |
+| `-Targets 名字` / `--targets` | 只清理指定目标（名字见配置文件） |
+| `-Execute` / `--execute` | 真正执行删除；不加则为 dry-run |
+| `-IncludeLargeFiles` / `--include-large-files` | 额外列出大文件 |
+| `-Drives C,D`（仅 Windows） | 只扫描指定磁盘 |
+| `-ConfigFile` / `--config` | 使用自定义配置文件 |
+
+### 4. 典型流程
+
+1. 扫描，查看分级报告与大文件
+2. 决定要清理的类别（safe / appcache / confirm）
+3. 先 dry-run 预览
+4. 确认后加 `-Execute` / `--execute` 执行
+5. 核对脚本输出的可用空间变化
+
 ## 目录结构
 
 ```

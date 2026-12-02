@@ -1,127 +1,127 @@
 ---
 name: disk-cleanup
-description: Scan Windows disks for junk and caches, report by risk, and clean only after confirmation. Use when asked to free disk space or clean temp and app caches. Do not use for deleting user documents.
+description: 清理 Windows/macOS 磁盘垃圾与缓存，按风险分级报告，确认后才删除。Use when asked to free disk space or clean temp and app caches. Do not use for deleting user documents.
 license: MIT
 ---
 
-# Disk Cleanup (Windows and macOS)
+# 磁盘清理（Windows 与 macOS）
 
-Safety-first disk scan and cleanup for Windows and macOS. Scan and report first; delete only after the user explicitly confirms the categories. Nothing is removed during a scan.
+面向 Windows 和 macOS 的安全优先磁盘扫描与清理。**先扫描、后清理**：只做只读扫描，只有在用户明确确认类别之后才删除。扫描过程不删除任何文件。
 
-## Core rules
+## 核心规则
 
-1. **Never delete anything before the user confirms.** Always run a scan, present sizes grouped by risk, then ask which categories to clean.
-2. **Respect the risk tiers.** `safe` = pure junk. `appcache` = regenerates but may need re-login or re-download. `confirm` = user data; ask explicitly.
-3. **Never touch** user Documents/Desktop, chat history store (e.g. `xwechat_files`), installed apps, SDK/toolchain installs (`.dotnet`, `.rustup\toolchains`), IDE extension folders, `.git`, or SSH keys.
-4. **Dry-run by default.** `clean.ps1` deletes only when `-Execute` is passed.
-5. If a file is locked by a running app it is skipped automatically; that is expected.
+1. **确认前绝不删除。** 先扫描，按风险等级展示各项大小，再询问用户要清理哪些类别。
+2. **遵守风险分级。** `safe` = 纯垃圾；`appcache` = 会自动重建，但可能需要重新登录或重新下载；`confirm` = 用户数据，必须单独确认。
+3. **绝不触碰** 用户文档/桌面、聊天记录存储（如 `xwechat_files`）、已安装程序、SDK/工具链（`.dotnet`、`.rustup\toolchains`）、IDE 扩展目录、`.git`、SSH 密钥。
+4. **默认 dry-run。** `clean.ps1` 只有传 `-Execute` 才真正删除；macOS 的 `clean.sh` 只有传 `--execute` 才删除。
+5. 被运行中程序占用的文件会自动跳过，这是正常现象。
 
-## Files in this skill
+## 技能包含的文件
 
-- `scripts/scan.ps1` / `scripts/clean.ps1` / `scripts/common.ps1` - Windows scan and guarded cleanup
-- `assets/default-paths.json` - Windows target list, editable
-- `scripts/macos/scan.sh` / `clean.sh` / `common.sh` / `json2tsv.js` - macOS equivalents
-- `assets/default-paths-macos.json` - macOS target list
-- `references/cache-catalog.md`, `references/safety-policy.md` - Windows catalog and policy
-- `references/cache-catalog-macos.md` - macOS catalog
+- `scripts/scan.ps1` / `scripts/clean.ps1` / `scripts/common.ps1` —— Windows 扫描与受保护的清理
+- `assets/default-paths.json` —— Windows 清理目标清单，可编辑
+- `scripts/macos/scan.sh` / `clean.sh` / `common.sh` / `json2tsv.js` —— macOS 对应脚本
+- `assets/default-paths-macos.json` —— macOS 清理目标清单
+- `references/cache-catalog.md`、`references/safety-policy.md` —— Windows 缓存目录与安全策略
+- `references/cache-catalog-macos.md` —— macOS 缓存目录
 
-Paths in the configs use environment variables (`%TEMP%` on Windows, `~` and `$TMPDIR` on macOS) and support `*` wildcards, so the skill is portable across machines and users.
+配置中的路径使用环境变量（Windows 用 `%TEMP%`，macOS 用 `~` 与 `$TMPDIR`）并支持 `*` 通配符，因此跨机器、跨用户都能使用。
 
-## Platform routing
+## 平台分流
 
-Pick the script set for the current OS. Do not mix them.
+根据当前操作系统选择对应脚本，不要混用。
 
-| OS | Scan | Clean | Config |
+| 系统 | 扫描 | 清理 | 配置 |
 |---|---|---|---|
 | Windows | `scripts/scan.ps1` | `scripts/clean.ps1` | `assets/default-paths.json` |
 | macOS | `scripts/macos/scan.sh` | `scripts/macos/clean.sh` | `assets/default-paths-macos.json` |
 
-Detect with `$env:OS` on Windows PowerShell or `uname` / `$OSTYPE` on macOS. The Windows workflow below is unchanged; the macOS workflow is described after it.
+Windows PowerShell 用 `$env:OS` 判断，macOS 用 `uname` / `$OSTYPE` 判断。下面是 Windows 流程，其后是 macOS 流程。
 
-## Workflow
+## 工作流程
 
-### 1. Scan
+### 1. 扫描
 
-Run the scan. Resolve the skill directory as the folder containing this `SKILL.md`.
+运行扫描。技能目录即包含本 `SKILL.md` 的文件夹。
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "<skill-dir>\scripts\scan.ps1" -IncludeLargeFiles
 ```
 
-This prints drive usage, per-target sizes grouped by risk, and optionally the largest files. It also writes `disk-report.json` in the current directory. Read the summary and the JSON if you need exact paths.
+输出包含各磁盘使用率、按风险分组的各目标大小，以及（可选）最大文件；同时在当前目录写入 `disk-report.json`。需要精确路径时读取该 JSON。
 
-Optionally restrict drives with `-Drives C,D`.
+可用 `-Drives C,D` 限定只扫描指定磁盘。
 
-### 2. Report and confirm
+### 2. 报告并确认
 
-Summarize for the user in their language:
+用用户使用的语言汇总：
 
-- Drive free space before cleanup
-- `safe` total, `appcache` total, `confirm` total
-- The largest individual items
+- 清理前的磁盘可用空间
+- `safe` 合计、`appcache` 合计、`confirm` 合计
+- 占用最大的单项
 
-Then ask which categories/targets to clean. Use the AskUserQuestion tool when available, offering the risk tiers as options. Do not proceed without an explicit answer.
+然后询问要清理哪些类别/目标。有 AskUserQuestion 工具时用其提供风险等级选项。**未得到明确答复前不要继续。**
 
-### 3. Clean
+### 3. 清理
 
-Dry-run first to show exactly what would be removed:
+先 dry-run，展示将要删除的内容：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "<skill-dir>\scripts\clean.ps1" -Categories safe,appcache
 ```
 
-After the user confirms, execute:
+用户确认后执行：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "<skill-dir>\scripts\clean.ps1" -Categories safe,appcache -Execute
 ```
 
-Clean specific targets only with `-Targets`, for example:
+只清理指定目标时用 `-Targets`，例如：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File "<skill-dir>\scripts\clean.ps1" -Targets RecycleBin,DownloadsInstallers -Execute
 ```
 
-`clean.ps1` prints candidate sizes, the free-space change per drive, and appends to `disk-cleanup.log`. It refuses to run if neither `-Categories` nor `-Targets` is given, and it always skips `never` risk and protected paths.
+`clean.ps1` 会打印候选大小、每个磁盘的可用空间变化，并追加写入 `disk-cleanup.log`。若既未提供 `-Categories` 也未提供 `-Targets`，脚本会拒绝运行；`never` 风险与受保护路径始终跳过。
 
-### 4. Verify
+### 4. 验证
 
-Report the before/after free space from the script output. If the user wants more, repeat from step 1.
+根据脚本输出报告清理前后的可用空间。用户需要更多时，从第 1 步重复。
 
-## macOS workflow
+## macOS 流程
 
-Same safety rules. `rm` is permanent on macOS, so always dry-run first.
+安全规则相同。macOS 上 `rm` 是永久删除，务必先 dry-run。
 
 ```bash
-# Scan (read-only)
+# 扫描（只读）
 bash "<skill-dir>/scripts/macos/scan.sh" --include-large-files
 
-# Dry-run for the confirmed categories
+# 对确认的类别做 dry-run
 bash "<skill-dir>/scripts/macos/clean.sh" --categories safe,appcache
 
-# Execute after the user confirms
+# 用户确认后执行
 bash "<skill-dir>/scripts/macos/clean.sh" --categories safe,appcache --execute
 ```
 
-Clean specific targets with `--targets Trash,DownloadsInstallers`. System-level paths (`/Library/*`, `/private/*`) may need `sudo`; the scripts do not escalate, so report denied deletions instead of retrying.
+只清理指定目标用 `--targets Trash,DownloadsInstallers`。系统级路径（`/Library/*`、`/private/*`）可能需要 `sudo`；脚本不会自动提权，遇到被拒绝的删除应如实报告，不要反复重试。
 
-## Customizing targets
+## 自定义清理目标
 
-Edit `assets/default-paths.json` to add or remove targets. Each entry supports:
+编辑 `assets/default-paths.json` 增删目标（macOS 编辑 `assets/default-paths-macos.json`）。每个条目支持：
 
-| Field | Meaning |
+| 字段 | 含义 |
 |---|---|
-| `name` | Unique id, used by `-Targets` |
-| `risk` | `safe`, `appcache`, or `confirm` |
-| `type` | `dirContents`, `path`, `files`, or `recyclebin` |
-| `path` / `paths` | One path or a list; env vars and `*` wildcards allowed |
-| `include` | For `files` type, a glob or list of globs |
-| `recurse` | For `files` type, search subfolders |
+| `name` | 唯一标识，供 `-Targets` / `--targets` 使用 |
+| `risk` | `safe`、`appcache` 或 `confirm` |
+| `type` | `dirContents`、`path`、`files` 或 `recyclebin` |
+| `path` / `paths` | 单个路径或路径列表；支持环境变量与 `*` 通配 |
+| `include` | `files` 类型下，一个或多个匹配模式 |
+| `recurse` | `files` 类型下是否递归子目录 |
 
-To pass a custom config, add `-ConfigFile <path>` to either script.
+要使用自定义配置，给脚本加 `-ConfigFile <路径>`（macOS 用 `--config <路径>`）。
 
-## Notes
+## 注意事项
 
-- Some `appcache` targets (browser and chat apps) may require re-login or re-download after cleaning. Mention this before executing.
-- Windows Update and Windows Temp folders may need an elevated shell to fully clear. If deletion is denied, report it instead of retrying.
-- Linux is out of scope for this skill.
+- 部分 `appcache` 目标（浏览器、聊天软件）清理后可能需要重新登录或重新下载，执行前应告知用户。
+- Windows 更新缓存与 Windows 临时目录可能需要提权才能完全清空；若删除被拒绝，如实报告，不要反复重试。
+- 本技能不支持 Linux。
