@@ -91,6 +91,32 @@ trae-skills/
          └─ json2tsv.js
 ```
 
+## 常见问题（FAQ）
+
+**Q：清理安全吗？会不会删错？**
+A：扫描是只读的，清理默认 dry-run 并标注每个目标的大小与风险等级，只有你明确传 `-Execute` / `--execute` 才会真正删除。脚本内置保护路径，拒绝清理用户目录、驱动器根、系统关键目录。
+
+**Q：会删掉我的文档或聊天记录吗？**
+A：不会。用户文档、照片、聊天记录存储（如 `xwechat_files`）、已安装程序、SDK/工具链、IDE 扩展、`.git`、SSH 密钥都不在自动清理范围内。
+
+**Q：需要管理员权限吗？**
+A：用户级缓存（临时目录、浏览器/IDE/包管理器缓存）通常不需要。`Windows\SoftwareDistribution`、`/Library/Caches`、`/private/tmp` 等系统级目标可能需要管理员/sudo；脚本不会自动提权，权限不足会如实报告。
+
+**Q：清理后需要重新登录或重新下载吗？**
+A：部分 `appcache` 项会。浏览器/聊天软件的缓存清理后首次打开可能变慢或需重新登录；包管理器缓存（npm、Maven、Gradle、Cargo 等）会在下次构建时自动重新下载。
+
+**Q：清理前能预览吗？**
+A：能。`clean.ps1 -Categories ...`（不传 `-Execute`）或 `clean.sh --categories ...`（不传 `--execute`）就是 dry-run，只列出候选大小，不删除。
+
+**Q：为什么有些文件没被删掉？**
+A：正在被程序占用的文件会被自动跳过（这是保护机制）。关闭相关程序后重试即可；系统级目录则可能需要管理员权限。
+
+**Q：支持 macOS / Linux 吗？**
+A：支持 macOS（`scripts/macos/` 下的 Bash 脚本）。Linux 暂不支持。
+
+**Q：如何自定义要清理的内容？**
+A：编辑 `disk-cleanup/assets/default-paths.json`（Windows）或 `default-paths-macos.json`（macOS），增删目标并标注 `risk`；也可用 `-Targets` / `--targets` 只清理指定项。
+
 ## 许可
 
 MIT，详见 [disk-cleanup/LICENSE](disk-cleanup/LICENSE)。
