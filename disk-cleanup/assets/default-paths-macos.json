@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "platform": "macos",
+  "notes": "macOS paths use ~ and $TMPDIR. risk: safe = pure junk; appcache = regenerates; confirm = user data, ask first. System-level paths (/Library, /private) may need sudo. Never add Documents, photos, Mail stores, Time Machine snapshots, or app data under Application Support except where explicitly listed.",
+  "targets": [
+    {
+      "name": "UserTemp",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "$TMPDIR",
+      "description": "Per-user temporary directory"
+    },
+    {
+      "name": "PrivateTmp",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "/private/tmp",
+      "description": "System temporary files (may need sudo)"
+    },
+    {
+      "name": "VarTmp",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "/private/var/tmp",
+      "description": "Persistent temporary files (may need sudo)"
+    },
+    {
+      "name": "UserLogs",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "~/Library/Logs",
+      "description": "User application logs"
+    },
+    {
+      "name": "DiagnosticReports",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "~/Library/Logs/DiagnosticReports",
+      "description": "Crash and diagnostic reports"
+    },
+    {
+      "name": "SystemLogs",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "/Library/Logs",
+      "description": "System logs (may need sudo)"
+    },
+    {
+      "name": "UserCaches",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/Library/Caches",
+      "description": "All user app caches (browsers, Homebrew, pip, etc.)"
+    },
+    {
+      "name": "SystemCaches",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "/Library/Caches",
+      "description": "System-wide caches (may need sudo)"
+    },
+    {
+      "name": "XcodeDerivedData",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/Library/Developer/Xcode/DerivedData",
+      "description": "Xcode build intermediates"
+    },
+    {
+      "name": "XcodeDeviceSupport",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/Library/Developer/Xcode/iOS DeviceSupport",
+      "description": "Xcode iOS device support symbols (regenerates)"
+    },
+    {
+      "name": "XcodeArchives",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/Library/Developer/Xcode/Archives",
+      "description": "Xcode build archives"
+    },
+    {
+      "name": "CoreSimulatorCaches",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/Library/Developer/CoreSimulator/Caches",
+      "description": "iOS Simulator caches"
+    },
+    {
+      "name": "NpmCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/.npm/_cacache",
+      "description": "npm cache"
+    },
+    {
+      "name": "PnpmStore",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/Library/pnpm/store",
+      "description": "pnpm content-addressable store"
+    },
+    {
+      "name": "GradleCaches",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/.gradle/caches",
+      "description": "Gradle dependency and build cache"
+    },
+    {
+      "name": "MavenRepository",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/.m2/repository",
+      "description": "Maven local repository"
+    },
+    {
+      "name": "CargoRegistry",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/.cargo/registry",
+      "description": "Rust crate registry cache"
+    },
+    {
+      "name": "GoModCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "~/go/pkg/mod",
+      "description": "Go module cache"
+    },
+    {
+      "name": "Trash",
+      "risk": "confirm",
+      "type": "recyclebin",
+      "description": "Move-Out of Trash is permanent after emptying"
+    },
+    {
+      "name": "DownloadsInstallers",
+      "risk": "confirm",
+      "type": "files",
+      "path": "~/Downloads",
+      "include": ["*.dmg", "*.pkg"],
+      "recurse": false,
+      "description": "Downloaded installer packages"
+    },
+    {
+      "name": "IOSBackups",
+      "risk": "confirm",
+      "type": "dirContents",
+      "path": "~/Library/Application Support/MobileSync/Backup",
+      "description": "iPhone/iPad local backups (user data)"
+    }
+  ]
+}

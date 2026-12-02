@@ -1,0 +1,282 @@
+{
+  "version": 1,
+  "notes": "Paths use Windows environment variables (%TEMP%, %LOCALAPPDATA%, %APPDATA%, %USERPROFILE%, %WINDIR%). Wildcards (* and ?) are expanded to matching paths. risk: safe = pure junk; appcache = regenerates; confirm = user data, ask first. Never add user documents, chat history, SDK/toolchain installs, or IDE extensions.",
+  "targets": [
+    {
+      "name": "UserTemp",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "%TEMP%",
+      "description": "User temporary files"
+    },
+    {
+      "name": "WindowsTemp",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "%WINDIR%\\Temp",
+      "description": "Windows temporary files"
+    },
+    {
+      "name": "WindowsUpdateDownload",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "%WINDIR%\\SoftwareDistribution\\Download",
+      "description": "Downloaded Windows update packages"
+    },
+    {
+      "name": "CrashDumps",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "%LOCALAPPDATA%\\CrashDumps",
+      "description": "Application crash dumps"
+    },
+    {
+      "name": "WindowsErrorReporting",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\WER",
+      "description": "Windows error reports"
+    },
+    {
+      "name": "INetCache",
+      "risk": "safe",
+      "type": "dirContents",
+      "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\INetCache",
+      "description": "Internet cache"
+    },
+    {
+      "name": "ThumbnailCache",
+      "risk": "safe",
+      "type": "files",
+      "path": "%LOCALAPPDATA%\\Microsoft\\Windows\\Explorer",
+      "include": "thumbcache_*.db",
+      "recurse": false,
+      "description": "Explorer thumbnail cache"
+    },
+    {
+      "name": "JavaHeapDumps",
+      "risk": "safe",
+      "type": "files",
+      "path": "%USERPROFILE%",
+      "include": "*.hprof",
+      "recurse": false,
+      "description": "JVM/IDE heap dumps"
+    },
+    {
+      "name": "ChromeCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Cache",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Code Cache",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GPUCache",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\Service Worker",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\ShaderCache",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\GrShaderCache",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\DawnWebGPUCache",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\*\\DawnGraphiteCache"
+      ],
+      "description": "Chrome web caches (all profiles)"
+    },
+    {
+      "name": "ChromeAIModel",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\OptGuideOnDeviceModel*",
+        "%LOCALAPPDATA%\\Google\\Chrome\\User Data\\OptGuideOnDeviceClassifierModel*"
+      ],
+      "description": "Chrome on-device AI models (may re-download)"
+    },
+    {
+      "name": "EdgeCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Cache",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Code Cache",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GPUCache",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\Service Worker",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\ShaderCache",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\GrShaderCache",
+        "%LOCALAPPDATA%\\Microsoft\\Edge\\User Data\\*\\DawnWebGPUCache"
+      ],
+      "description": "Edge web caches"
+    },
+    {
+      "name": "FirefoxCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%LOCALAPPDATA%\\Mozilla\\Firefox\\Profiles\\*\\cache2",
+      "description": "Firefox web cache"
+    },
+    {
+      "name": "JetBrainsCaches",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%LOCALAPPDATA%\\JetBrains\\*\\caches",
+        "%LOCALAPPDATA%\\JetBrains\\*\\index",
+        "%LOCALAPPDATA%\\JetBrains\\*\\log",
+        "%LOCALAPPDATA%\\JetBrains\\*\\jcef_cache",
+        "%LOCALAPPDATA%\\JetBrains\\*\\compile-server",
+        "%LOCALAPPDATA%\\JetBrains\\*\\full-line"
+      ],
+      "description": "JetBrains IDE index, logs, compile cache"
+    },
+    {
+      "name": "VSCodeCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%APPDATA%\\Code\\Cache",
+        "%APPDATA%\\Code\\CachedData",
+        "%APPDATA%\\Code\\GPUCache",
+        "%APPDATA%\\Code\\Code Cache",
+        "%APPDATA%\\Code\\logs"
+      ],
+      "description": "VS Code cache and logs"
+    },
+    {
+      "name": "ElectronUpdaters",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%LOCALAPPDATA%\\*-updater",
+        "%LOCALAPPDATA%\\@*-updater"
+      ],
+      "description": "Electron app downloaded update installers"
+    },
+    {
+      "name": "LarkCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%APPDATA%\\LarkShell\\aha",
+        "%APPDATA%\\LarkShell\\sdk_storage",
+        "%APPDATA%\\LarkShell\\CodeCache",
+        "%APPDATA%\\LarkShell\\GraphiteDawnCache"
+      ],
+      "description": "Feishu/Lark local caches"
+    },
+    {
+      "name": "DingTalkCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%APPDATA%\\DingTalk\\DingPanSyncUpgrade",
+        "%APPDATA%\\DingTalk\\log",
+        "%APPDATA%\\DingTalk\\Temp"
+      ],
+      "description": "DingTalk upgrade cache, logs, temp"
+    },
+    {
+      "name": "DoubaoCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%LOCALAPPDATA%\\Doubao\\User Data\\sandbox_runtime",
+        "%LOCALAPPDATA%\\Doubao\\User Data\\sdk_storage",
+        "%LOCALAPPDATA%\\Doubao\\User Data\\gecko_cache",
+        "%LOCALAPPDATA%\\Doubao\\User Data\\*\\Cache",
+        "%LOCALAPPDATA%\\Doubao\\User Data\\*\\Code Cache",
+        "%LOCALAPPDATA%\\Doubao\\User Data\\*\\GPUCache",
+        "%LOCALAPPDATA%\\Doubao\\User Data\\*\\Service Worker"
+      ],
+      "description": "Doubao app caches"
+    },
+    {
+      "name": "QuarkCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%LOCALAPPDATA%\\Quark\\User Data\\*\\Cache",
+        "%LOCALAPPDATA%\\Quark\\User Data\\*\\Code Cache",
+        "%LOCALAPPDATA%\\Quark\\User Data\\*\\GPUCache",
+        "%LOCALAPPDATA%\\Quark\\User Data\\*\\Service Worker"
+      ],
+      "description": "Quark browser cache"
+    },
+    {
+      "name": "NpmCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "paths": [
+        "%LOCALAPPDATA%\\npm-cache",
+        "%APPDATA%\\npm-cache"
+      ],
+      "description": "npm cache"
+    },
+    {
+      "name": "PnpmStore",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%LOCALAPPDATA%\\pnpm\\store",
+      "description": "pnpm content-addressable store"
+    },
+    {
+      "name": "YarnCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%LOCALAPPDATA%\\Yarn\\Cache",
+      "description": "Yarn classic cache"
+    },
+    {
+      "name": "PipCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%LOCALAPPDATA%\\pip\\Cache",
+      "description": "pip wheel cache"
+    },
+    {
+      "name": "MavenRepository",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%USERPROFILE%\\.m2\\repository",
+      "description": "Maven local repository"
+    },
+    {
+      "name": "GradleCaches",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%USERPROFILE%\\.gradle\\caches",
+      "description": "Gradle dependency and build cache"
+    },
+    {
+      "name": "NugetPackages",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%USERPROFILE%\\.nuget\\packages",
+      "description": "NuGet global package cache"
+    },
+    {
+      "name": "CargoRegistry",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%USERPROFILE%\\.cargo\\registry",
+      "description": "Rust crate registry cache"
+    },
+    {
+      "name": "GoModCache",
+      "risk": "appcache",
+      "type": "dirContents",
+      "path": "%USERPROFILE%\\go\\pkg\\mod",
+      "description": "Go module cache"
+    },
+    {
+      "name": "RecycleBin",
+      "risk": "confirm",
+      "type": "recyclebin",
+      "description": "Recycle bin contents (permanent delete)"
+    },
+    {
+      "name": "DownloadsInstallers",
+      "risk": "confirm",
+      "type": "files",
+      "path": "%USERPROFILE%\\Downloads",
+      "include": ["*.exe", "*.msi", "*.msix", "*.appx", "*.apk", "*.dmg", "*.pkg"],
+      "recurse": false,
+      "description": "Downloaded installer packages"
+    }
+  ]
+}
